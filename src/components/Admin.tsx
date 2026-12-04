@@ -1,0 +1,19 @@
+"use client";
+import { useState } from "react";
+import { createClient } from "@/lib/supabase/client";
+import { categories, type MenuItem } from "@/lib/menu";
+export default function Admin({initialItems,role,email}:{initialItems:MenuItem[],role:string,email:string}){
+ const [items,setItems]=useState(initialItems);const [name,setName]=useState("");const [price,setPrice]=useState("");const [category,setCategory]=useState(categories[0]);const [query,setQuery]=useState("");const [message,setMessage]=useState("");const [busy,setBusy]=useState(false);
+ const supabase=createClient();
+ async function add(){if(!name.trim()||Number(price)<=0)return;setBusy(true);const {data,error}=await supabase.from("menu_items").insert({name:name.trim(),price:Number(price),category,available:true}).select().single();setBusy(false);if(error){setMessage("Could not add item. Check your admin permission.");return;}setItems([...items,data]);setName("");setPrice("");setMessage("Item added.");}
+ async function update(item:MenuItem,patch:Partial<MenuItem>){setBusy(true);const {error}=await supabase.from("menu_items").update(patch).eq("id",item.id);setBusy(false);if(error){setMessage("Update denied or failed. Check your role.");return;}setItems(items.map(x=>x.id===item.id?{...x,...patch}:x));setMessage("Changes saved.");}
+ async function remove(item:MenuItem){if(!confirm(`Remove ${item.name}?`))return;setBusy(true);const {error}=await supabase.from("menu_items").delete().eq("id",item.id);setBusy(false);if(error){setMessage("Delete denied or failed. Managers may not have delete access.");return;}setItems(items.filter(x=>x.id!==item.id));setMessage("Item removed.");}
+ async function logout(){await supabase.auth.signOut();window.location.href="/admin/login";}
+ const shown=items.filter(x=>x.name.toLowerCase().includes(query.toLowerCase()));
+ return <main className="container"><div className="admin-top"><div><h2>Admin Dashboard</h2><p className="intro">{email} · Role: {role}</p></div><button className="btn secondary" onClick={logout}>Log out</button></div>
+ <div className="stats"><div className="stat"><b>{items.length}</b><span>Total items</span></div><div className="stat"><b>{items.filter(x=>x.available).length}</b><span>Available</span></div><div className="stat"><b>{items.filter(x=>!x.available).length}</b><span>Unavailable</span></div></div>
+ <section className="panel"><h3>Add menu item</h3><div className="form-grid"><input placeholder="Product name" value={name} onChange={e=>setName(e.target.value)}/><input type="number" min="1" placeholder="Price ₹" value={price} onChange={e=>setPrice(e.target.value)}/><select value={category} onChange={e=>setCategory(e.target.value)}>{categories.map(c=><option key={c}>{c}</option>)}</select><button className="btn" disabled={busy||!name.trim()||Number(price)<=0} onClick={add}>Add item</button></div></section>
+ <section className="panel"><h3>Manage products</h3><input placeholder="Search products..." value={query} onChange={e=>setQuery(e.target.value)}/>{shown.map(item=><div className="item-admin" key={item.id}><div><b>{item.name}</b><div className="intro" style={{margin:"4px 0 0"}}>{item.category} · ₹{item.price} · <span className={item.available?"pill":"pill off"}>{item.available?"Available":"Unavailable"}</span></div></div><div className="item-actions"><button className={`btn ${item.available?"secondary":"success"}`} disabled={busy} onClick={()=>update(item,{available:!item.available})}>{item.available?"Turn OFF":"Turn ON"}</button>{role==="owner"&&<button className="btn danger" disabled={busy} onClick={()=>remove(item)}>Remove</button>}</div></div>)}</section>
+ {message&&<p>{message}</p>}
+ <p className="intro">Managers can add items and change availability. Only owners can remove products. All operations are checked by database policies.</p></main>;
+}
