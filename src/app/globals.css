@@ -35,3 +35,9 @@ input:focus,select:focus{border-color:var(--gold);box-shadow:0 0 0 3px #c9a56b22
 .login{max-width:430px;margin:60px auto;padding:28px;background:#fffdf9;border:1px solid #e8ddcf;border-radius:16px}
 .login h2{font-size:27px}.error{color:#9b2f26;font-size:13px}
 @media(max-width:650px){.controls{grid-template-columns:1fr}.form-grid{grid-template-columns:1fr 1fr}.form-grid select{grid-column:1/-1}.form-grid button{grid-column:1/-1}.item-admin{align-items:flex-start;flex-direction:column}.stats{gap:7px}.stat{padding:11px}.stat b{font-size:20px}}
+
+/* Elegant order-at-counter reminder above the menu */
+.order-banner{width:min(850px,calc(100% - 36px));margin:18px auto 0;display:flex;align-items:center;gap:13px;padding:14px 18px;border:1px solid #dfc69f;border-radius:14px;background:linear-gradient(110deg,#fffaf1,#f0e3cf);color:#493322;box-shadow:0 5px 18px #4b2c1510;font-size:13px;line-height:1.55}
+.order-banner strong{font-family:'Playfair Display',serif;font-size:16px;color:#2b1b13;display:block;margin-bottom:1px}
+.order-banner-mark{width:34px;height:34px;flex:0 0 34px;border-radius:50%;display:grid;place-items:center;background:#2b1b13;color:#e7c58f;font-size:16px}
+@media(max-width:650px){.order-banner{margin-top:12px;padding:12px 14px;font-size:12px}.order-banner strong{font-size:15px}}
